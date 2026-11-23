@@ -1,5 +1,13 @@
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+from app import models
+from app.database import Base, engine, get_db
+
+# Create any tables that don't exist yet
+Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="GrowPath AI API", version="0.1.0")
 
@@ -10,6 +18,13 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
 @app.get("/api/health")
 def health_check():
     return {"status": "ok", "message": "Hello from GrowPath AI backend!"}
+
+
+@app.get("/api/db-check")
+def db_check(db: Session = Depends(get_db)):
+    version = db.execute(text("SELECT version()")).scalar()
+    return {"database": "connected", "version": version}
