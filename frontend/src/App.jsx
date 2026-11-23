@@ -1,23 +1,45 @@
-import { useEffect, useState } from "react";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { AuthProvider, useAuth } from "./AuthContext";
+import ProtectedRoute from "./components/ProtectedRoute";
+import LoginPage from "./pages/LoginPage";
+import ParentHome from "./pages/ParentHome";
+import StudentHome from "./pages/StudentHome";
 
-const API_URL = "http://localhost:8000";
+// Sends the user to the right home page based on their role.
+function HomeRedirect() {
+  const { user, loading } = useAuth();
+  if (loading) return <p className="center">Loading...</p>;
+  if (!user) return <Navigate to="/login" replace />;
+  return <Navigate to={user.role === "parent" ? "/parent" : "/student"} replace />;
+}
 
 function App() {
-  const [message, setMessage] = useState("Connecting to the backend...");
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    fetch(`${API_URL}/api/health`)
-      .then((response) => response.json())
-      .then((data) => setMessage(data.message))
-      .catch(() => setError("Could not reach the backend. Is it running?"));
-  }, []);
-
   return (
-    <div style={{ fontFamily: "sans-serif", textAlign: "center", marginTop: "80px" }}>
-      <h1>🌱 GrowPath AI</h1>
-      {error ? <p style={{ color: "red" }}>{error}</p> : <p>{message}</p>}
-    </div>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<HomeRedirect />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route
+            path="/student"
+            element={
+              <ProtectedRoute role="student">
+                <StudentHome />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/parent"
+            element={
+              <ProtectedRoute role="parent">
+                <ParentHome />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }
 
