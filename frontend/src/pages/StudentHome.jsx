@@ -11,13 +11,15 @@ function StudentHome() {
   const { user } = useAuth();
   const [subjects, setSubjects] = useState([]);
   const [progress, setProgress] = useState(null);
+  const [coins, setCoins] = useState(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    Promise.all([apiFetch("/api/subjects"), apiFetch("/api/progress/me")])
-      .then(([subjectData, progressData]) => {
+    Promise.all([apiFetch("/api/subjects"), apiFetch("/api/progress/me"), apiFetch("/api/coins/me")])
+      .then(([subjectData, progressData, coinData]) => {
         setSubjects(subjectData);
         setProgress(progressData);
+        setCoins(coinData);
       })
       .catch((err) => setError(err.message));
   }, []);
@@ -46,6 +48,13 @@ function StudentHome() {
             </span>
             <span>Average score</span>
           </div>
+          {coins && (
+            <div className="stat card stat-coins">
+              <span className="stat-number">🪙 {coins.balance}</span>
+              <span>My coins</span>
+              <span className="hint">{coins.earned_today}/{coins.daily_cap} earned today</span>
+            </div>
+          )}
         </div>
       )}
 
@@ -75,6 +84,30 @@ function StudentHome() {
           </div>
         </section>
       ))}
+
+      {coins && (
+        <div className="card coin-history">
+          <h2>🪙 My coins</h2>
+          <p className="hint">
+            Earn coins: +10 for finishing a topic the first time · +5 for scoring 80% or more · +5 for beating your best score
+          </p>
+          {coins.history.length === 0 ? (
+            <p>Finish a quiz to earn your first coins! 🚀</p>
+          ) : (
+            <ul className="coin-list">
+              {coins.history.map((event, index) => (
+                <li key={index}>
+                  <span className={event.amount > 0 ? "coin-amount plus" : "coin-amount minus"}>
+                    {event.amount > 0 ? `+${event.amount}` : event.amount} 🪙
+                  </span>
+                  <span className="coin-reason">{event.reason}</span>
+                  <span className="hint coin-date">{event.created_at}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
     </div>
   );
 }

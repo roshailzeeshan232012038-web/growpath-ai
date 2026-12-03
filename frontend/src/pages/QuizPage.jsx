@@ -124,6 +124,26 @@ function QuizResult({ quiz, result, onRetry }) {
         <div className="result-emoji">{emoji}</div>
         <h1>You scored {result.score} out of {result.total} ({result.percentage}%)</h1>
 
+        {/* Coins earned for this quiz */}
+        <div className="coin-reward" aria-live="polite">
+          {result.coins_earned > 0 ? (
+            <>
+              <p className="coin-pop" aria-label={`You earned ${result.coins_earned} coins`}>
+                +{result.coins_earned} <span className="coin-spin" aria-hidden="true">🪙</span>
+              </p>
+              <ul className="coin-reasons">
+                {result.coin_reasons.map((r, index) => (
+                  <li key={index}>{r.label} <strong>+{r.amount}</strong></li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            !result.coin_message && <p>No new coins this time. Beat your best score to earn more! 💪</p>
+          )}
+          {result.coin_message && <p className="coin-cap">{result.coin_message}</p>}
+          <p className="hint">Your coins: 🪙 {result.new_balance}</p>
+        </div>
+
         <h2 className="smart-title">🧠 Smart feedback</h2>
         <div className={`recommendation rec-${rec.type}`}>
           <p>{rec.message}</p>

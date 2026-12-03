@@ -42,6 +42,10 @@ function ParentHome() {
               <span className="stat-number">{child.topics.reduce((sum, t) => sum + t.attempts, 0)}</span>
               <span>Quizzes taken</span>
             </div>
+            <div className="stat card stat-coins">
+              <span className="stat-number">🪙 {child.coin_balance}</span>
+              <span>Coins earned</span>
+            </div>
           </div>
 
           <div className="card next-steps">
