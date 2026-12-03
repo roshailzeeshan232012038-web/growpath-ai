@@ -3,7 +3,10 @@ import { AuthProvider, useAuth } from "./AuthContext";
 import ProtectedRoute from "./components/ProtectedRoute";
 import LoginPage from "./pages/LoginPage";
 import ParentHome from "./pages/ParentHome";
+import QuizPage from "./pages/QuizPage";
+import RegisterPage from "./pages/RegisterPage";
 import StudentHome from "./pages/StudentHome";
+import TopicPage from "./pages/TopicPage";
 
 // Sends the user to the right home page based on their role.
 function HomeRedirect() {
@@ -20,11 +23,28 @@ function App() {
         <Routes>
           <Route path="/" element={<HomeRedirect />} />
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
           <Route
             path="/student"
             element={
               <ProtectedRoute role="student">
                 <StudentHome />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/student/topic/:topicId"
+            element={
+              <ProtectedRoute role="student">
+                <TopicPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/student/topic/:topicId/quiz"
+            element={
+              <ProtectedRoute role="student">
+                <QuizPage />
               </ProtectedRoute>
             }
           />

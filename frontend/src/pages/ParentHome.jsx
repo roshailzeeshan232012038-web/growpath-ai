@@ -1,19 +1,99 @@
+import { useEffect, useState } from "react";
+import { apiFetch } from "../api";
 import { useAuth } from "../AuthContext";
+import StatusBadge from "../components/StatusBadge";
+import TopBar from "../components/TopBar";
 
 function ParentHome() {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
+  const [children, setChildren] = useState(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    apiFetch("/api/parent/children")
+      .then(setChildren)
+      .catch((err) => setError(err.message));
+  }, []);
 
   return (
     <div className="page">
-      <header className="top-bar">
-        <span>🌱 GrowPath AI · Parent</span>
-        <button className="secondary" onClick={logout}>Log out</button>
-      </header>
-      <div className="card">
-        <h1>Welcome, {user.full_name}</h1>
-        <p>Here you will see your child's learning progress.</p>
-        <p className="hint">(The progress dashboard will appear here on Day 6.)</p>
-      </div>
+      <TopBar />
+      <h1>Welcome, {user.full_name}</h1>
+      {error && <p className="error">{error}</p>}
+      {children === null && !error && <p>Loading progress...</p>}
+      {children?.length === 0 && <p>No children are linked to your account yet.</p>}
+
+      {children?.map((child) => (
+        <section key={child.student_id} className="child">
+          <h2>📊 {child.student_name}'s progress</h2>
+
+          <div className="stats">
+            <div className="stat card">
+              <span className="stat-number">{child.topics_mastered}/{child.topics_total}</span>
+              <span>Topics mastered</span>
+            </div>
+            <div className="stat card">
+              <span className="stat-number">
+                {child.average_percentage === null ? "–" : `${child.average_percentage}%`}
+              </span>
+              <span>Average quiz score</span>
+            </div>
+            <div className="stat card">
+              <span className="stat-number">{child.topics.reduce((sum, t) => sum + t.attempts, 0)}</span>
+              <span>Quizzes taken</span>
+            </div>
+          </div>
+
+          <div className="card next-steps">
+            <h3>🎯 How you can help at home</h3>
+            <ul>
+              {child.recommendations.map((r, index) => <li key={index}>{r.message}</li>)}
+            </ul>
+          </div>
+
+          <div className="card">
+            <h3>Topics</h3>
+            <table>
+              <thead>
+                <tr><th>Subject</th><th>Topic</th><th>Best score</th><th>Attempts</th><th>Status</th></tr>
+              </thead>
+              <tbody>
+                {child.topics.map((t) => (
+                  <tr key={t.topic_id}>
+                    <td>{t.subject_name}</td>
+                    <td>{t.topic_title}</td>
+                    <td>{t.best_percentage === null ? "–" : `${t.best_percentage}%`}</td>
+                    <td>{t.attempts}</td>
+                    <td><StatusBadge status={t.status} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="card">
+            <h3>Recent quizzes</h3>
+            {child.recent_attempts.length === 0 ? (
+              <p className="hint">No quizzes taken yet.</p>
+            ) : (
+              <table>
+                <thead>
+                  <tr><th>Date</th><th>Topic</th><th>Score</th></tr>
+                </thead>
+                <tbody>
+                  {child.recent_attempts.map((a, index) => (
+                    <tr key={index}>
+                      <td>{a.created_at}</td>
+                      <td>{a.subject_name} · {a.topic_title}</td>
+                      <td>{a.score}/{a.total} ({a.percentage}%)</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        </section>
+      ))}
     </div>
   );
 }

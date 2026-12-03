@@ -45,3 +45,17 @@ def get_current_user(
     if user is None:
         raise invalid
     return user
+
+
+def require_student(user: models.User = Depends(get_current_user)) -> models.User:
+    """Allow only logged-in students."""
+    if user.role != "student":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Students only.")
+    return user
+
+
+def require_parent(user: models.User = Depends(get_current_user)) -> models.User:
+    """Allow only logged-in parents."""
+    if user.role != "parent":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Parents only.")
+    return user

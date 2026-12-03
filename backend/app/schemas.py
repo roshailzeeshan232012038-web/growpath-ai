@@ -19,3 +19,130 @@ class LoginResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
     user: UserOut
+
+
+# ---------- Learning content ----------
+
+class TopicSummary(BaseModel):
+    id: int
+    title: str
+    order_number: int
+
+    model_config = {"from_attributes": True}
+
+
+class SubjectOut(BaseModel):
+    id: int
+    name: str
+    topics: list[TopicSummary]
+
+    model_config = {"from_attributes": True}
+
+
+class TopicDetail(BaseModel):
+    id: int
+    title: str
+    lesson_content: str
+    subject_id: int
+    subject_name: str
+
+
+# ---------- Quiz ----------
+
+class OptionOut(BaseModel):
+    id: int
+    text: str
+
+    model_config = {"from_attributes": True}
+
+
+class QuestionOut(BaseModel):
+    id: int
+    text: str
+    options: list[OptionOut]
+
+    model_config = {"from_attributes": True}
+
+
+class QuizOut(BaseModel):
+    topic_id: int
+    topic_title: str
+    questions: list[QuestionOut]
+
+
+class AnswerIn(BaseModel):
+    question_id: int
+    option_id: int
+
+
+class QuizSubmission(BaseModel):
+    answers: list[AnswerIn]
+
+
+class QuestionResult(BaseModel):
+    question_id: int
+    question_text: str
+    selected_option_id: int
+    correct_option_id: int
+    is_correct: bool
+    explanation: str
+
+
+class Recommendation(BaseModel):
+    type: str  # "revise", "practise", "next_topic", "start", "all_done"
+    message: str
+    topic_id: int | None = None
+    topic_title: str | None = None
+
+
+class QuizResult(BaseModel):
+    attempt_id: int
+    score: int
+    total: int
+    percentage: int
+    results: list[QuestionResult]
+    recommendation: Recommendation
+
+
+# ---------- Progress ----------
+
+class TopicProgress(BaseModel):
+    topic_id: int
+    topic_title: str
+    subject_name: str
+    attempts: int
+    best_percentage: int | None
+    last_percentage: int | None
+    status: str  # "not_started", "needs_revision", "practising", "mastered"
+
+
+class AttemptSummary(BaseModel):
+    topic_title: str
+    subject_name: str
+    score: int
+    total: int
+    percentage: int
+    created_at: str
+
+
+class StudentProgress(BaseModel):
+    student_id: int
+    student_name: str
+    average_percentage: int | None
+    topics_mastered: int
+    topics_total: int
+    topics: list[TopicProgress]
+    recent_attempts: list[AttemptSummary]
+    recommendations: list[Recommendation]
+
+
+# ---------- AI tutor ----------
+
+class TutorQuestion(BaseModel):
+    question: str
+    topic_id: int | None = None
+
+
+class TutorAnswer(BaseModel):
+    answer: str
+    used_fallback: bool

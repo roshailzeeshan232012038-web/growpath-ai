@@ -5,12 +5,12 @@ from sqlalchemy.orm import Session
 
 from app import models
 from app.database import Base, engine, get_db
-from app.routers import auth
+from app.routers import auth, content, progress, quiz, tutor, register
 
 # Create any tables that don't exist yet
 Base.metadata.create_all(bind=engine)
 
-app = FastAPI(title="GrowPath AI API", version="0.1.0")
+app = FastAPI(title="GrowPath AI API", version="0.2.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -20,6 +20,11 @@ app.add_middleware(
 )
 
 app.include_router(auth.router)
+app.include_router(content.router)
+app.include_router(quiz.router)
+app.include_router(progress.router)
+app.include_router(tutor.router)
+app.include_router(register.router)
 
 
 @app.get("/api/health")

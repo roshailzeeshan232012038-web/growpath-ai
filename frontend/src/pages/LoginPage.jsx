@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../AuthContext";
 
 function LoginPage() {
@@ -55,6 +55,10 @@ function LoginPage() {
         <button type="submit" disabled={submitting}>
           {submitting ? "Logging in..." : "Log in"}
         </button>
+
+        <p style={{ marginTop: "18px", textAlign: "center" }}>
+          New here? <Link to="/register">Create an account</Link>
+        </p>
       </form>
     </div>
   );
