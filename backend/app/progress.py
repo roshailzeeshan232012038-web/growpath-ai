@@ -2,7 +2,9 @@
 from sqlalchemy.orm import Session
 
 from app import models
+from app.coins import coin_balance
 from app.recommendations import recommend_overall, status_for
+from app.timeutil import format_pakistan
 
 
 def percent(score: int, total: int) -> int:
@@ -48,7 +50,7 @@ def build_progress(db: Session, student: models.User) -> dict:
             "score": a.score,
             "total": a.total,
             "percentage": percent(a.score, a.total),
-            "created_at": a.created_at.strftime("%d %b %Y, %H:%M") if a.created_at else "",
+            "created_at": format_pakistan(a.created_at),  # shown in Pakistan time
         })
 
     all_scores = [percent(a.score, a.total) for a in attempts]
@@ -61,4 +63,5 @@ def build_progress(db: Session, student: models.User) -> dict:
         "topics": topic_rows,
         "recent_attempts": recent,
         "recommendations": recommend_overall(topic_rows),
+        "coin_balance": coin_balance(db, student.id),
     }

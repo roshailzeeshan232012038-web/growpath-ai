@@ -12,6 +12,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 
 from app import models
+from app.coins import award_coins, coin_balance
 from app.database import Base, SessionLocal, engine
 from app.security import hash_password
 
@@ -57,6 +58,7 @@ def delete_demo_accounts(db) -> None:
         if attempt_ids:
             db.query(models.AttemptAnswer).filter(models.AttemptAnswer.attempt_id.in_(attempt_ids)).delete()
         db.query(models.QuizAttempt).filter_by(student_id=student.id).delete()
+        db.query(models.CoinTransaction).filter_by(student_id=student.id).delete()
         db.query(models.AIInteraction).filter_by(student_id=student.id).delete()
         db.delete(student)
         db.flush()
@@ -70,7 +72,7 @@ def delete_demo_accounts(db) -> None:
     db.commit()
 
 
-def add_attempt(db, student: models.User, topic: models.Topic, correct_count: int, when: datetime) -> None:
+def add_attempt(db, student: models.User, topic: models.Topic, correct_count: int, when: datetime) -> models.QuizAttempt:
     """Save one quiz attempt where the first `correct_count` questions are answered correctly."""
     questions = sorted(topic.questions, key=lambda q: q.id)
     attempt = models.QuizAttempt(
@@ -90,6 +92,8 @@ def add_attempt(db, student: models.User, topic: models.Topic, correct_count: in
             selected_option_id=chosen.id,
             is_correct=chosen.is_correct,
         ))
+    db.flush()
+    return attempt
 
 
 def seed_demo(reset: bool = False) -> None:
@@ -134,12 +138,14 @@ def seed_demo(reset: bool = False) -> None:
 
         topics = {t.title: t for t in db.query(models.Topic).all()}
         for n, (days_ago, title, correct) in enumerate(HISTORY):
-            add_attempt(db, student, topics[title], correct, utc_time(days_ago, minute=n))
+            attempt = add_attempt(db, student, topics[title], correct, utc_time(days_ago, minute=n))
+            award_coins(db, student, attempt)  # the same coin rules the real app uses
 
         db.commit()
         print("Done! Demo accounts created:")
         print(f"  Parent : {PARENT['username']} / {PARENT['password']}")
-        print(f"  Student: {STUDENT['username']} / {STUDENT['password']}  ({len(HISTORY)} quizzes of history)")
+        print(f"  Student: {STUDENT['username']} / {STUDENT['password']}  ({len(HISTORY)} quizzes of history, "
+              f"{coin_balance(db, student.id)} coins)")
     finally:
         db.close()
 

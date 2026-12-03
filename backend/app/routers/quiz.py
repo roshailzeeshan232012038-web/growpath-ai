@@ -1,8 +1,10 @@
 from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app import models
 from app.auth import require_student
+from app.coins import award_coins
 from app.database import get_db
 from app.progress import build_progress, percent
 from app.recommendations import recommend_after_quiz
@@ -56,7 +58,17 @@ def submit_quiz(
         })
 
     attempt.score = score
-    db.commit()
+    db.flush()  # gives the attempt its id and time, but nothing is final until commit
+
+    # Coins are worked out and saved in the SAME database transaction as the attempt:
+    # either the attempt and its coins are both saved, or neither is.
+    try:
+        coins = award_coins(db, student, attempt)
+        db.commit()
+    except IntegrityError:
+        # The database refused a duplicate bonus (e.g. the same quiz submitted twice at once)
+        db.rollback()
+        raise HTTPException(status_code=409, detail="This quiz was already submitted. Please go back and try again.")
 
     percentage = percent(score, len(questions))
 
@@ -80,4 +92,5 @@ def submit_quiz(
         "strong_topics": strong,
         "weak_topics": weak,
         "practice": progress["recommendations"],
+        **coins,  # coins_earned, coin_reasons, new_balance, coin_message
     }

@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from app import models
 from app.database import Base, engine, get_db
-from app.routers import auth, content, progress, quiz, tutor, register
+from app.routers import auth, coins, content, progress, quiz, tutor, register
 
 # Create any tables that don't exist yet
 Base.metadata.create_all(bind=engine)
@@ -25,6 +25,7 @@ app.include_router(quiz.router)
 app.include_router(progress.router)
 app.include_router(tutor.router)
 app.include_router(register.router)
+app.include_router(coins.router)
 
 
 @app.get("/api/health")

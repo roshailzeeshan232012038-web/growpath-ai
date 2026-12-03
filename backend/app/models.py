@@ -1,9 +1,10 @@
-from datetime import datetime
+from datetime import date, datetime
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text, func
+from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Index, Integer, String, Text, func, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
+from app.timeutil import utc_now
 
 
 class User(Base):
@@ -70,7 +71,7 @@ class QuizAttempt(Base):
     topic_id: Mapped[int] = mapped_column(ForeignKey("topics.id"))
     score: Mapped[int] = mapped_column(Integer)
     total: Mapped[int] = mapped_column(Integer)
-    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now, server_default=func.now())
 
     answers: Mapped[list["AttemptAnswer"]] = relationship(back_populates="attempt")
 
@@ -97,3 +98,34 @@ class AIInteraction(Base):
     answer: Mapped[str] = mapped_column(Text)
     used_fallback: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+
+class CoinTransaction(Base):
+    """One coin event. Positive = coins earned, negative = coins spent (rewards, later).
+
+    The student's balance is the SUM of their amounts. It is never stored as a single number,
+    so it can always be explained and can never drift out of step with the history.
+    """
+    __tablename__ = "coin_transactions"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    student_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    amount: Mapped[int] = mapped_column(Integer)
+    kind: Mapped[str] = mapped_column(String(30))   # "first_completion", "great_score", "improvement"
+    reason: Mapped[str] = mapped_column(String(150))  # text shown to the student
+    topic_id: Mapped[int | None] = mapped_column(ForeignKey("topics.id"), nullable=True)
+    attempt_id: Mapped[int | None] = mapped_column(ForeignKey("quiz_attempts.id"), nullable=True)
+    award_day: Mapped[date] = mapped_column(Date)    # the day in Pakistan time
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now)
+
+    # Safety net in the database itself: the same bonus can never be saved twice.
+    __table_args__ = (
+        # first-completion and great-score bonuses: once per student per topic, ever
+        Index("uq_coin_first_completion", "student_id", "topic_id", unique=True,
+              postgresql_where=text("kind = 'first_completion'"), sqlite_where=text("kind = 'first_completion'")),
+        Index("uq_coin_great_score", "student_id", "topic_id", unique=True,
+              postgresql_where=text("kind = 'great_score'"), sqlite_where=text("kind = 'great_score'")),
+        # improvement bonus: once per student per topic per Pakistan day
+        Index("uq_coin_improvement_day", "student_id", "topic_id", "award_day", unique=True,
+              postgresql_where=text("kind = 'improvement'"), sqlite_where=text("kind = 'improvement'")),
+    )

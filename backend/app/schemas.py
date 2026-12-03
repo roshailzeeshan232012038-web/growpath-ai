@@ -95,6 +95,11 @@ class Recommendation(BaseModel):
     topic_title: str | None = None
 
 
+class CoinReason(BaseModel):
+    amount: int
+    label: str  # e.g. "First completion"
+
+
 class TopicPerformance(BaseModel):
     """One topic in the Smart feedback 'strong' or 'needs practice' lists."""
     topic_id: int
@@ -114,6 +119,12 @@ class QuizResult(BaseModel):
     strong_topics: list[TopicPerformance]
     weak_topics: list[TopicPerformance]
     practice: list[Recommendation]
+    # Coins for this attempt
+    coins_earned: int
+    coin_reasons: list[CoinReason]
+    new_balance: int
+    coin_message: str | None = None  # e.g. the daily-cap message
+
 
 
 # ---------- Progress ----------
@@ -146,6 +157,7 @@ class StudentProgress(BaseModel):
     topics: list[TopicProgress]
     recent_attempts: list[AttemptSummary]
     recommendations: list[Recommendation]
+    coin_balance: int
 
 
 # ---------- AI tutor ----------
@@ -158,3 +170,18 @@ class TutorQuestion(BaseModel):
 class TutorAnswer(BaseModel):
     answer: str
     used_fallback: bool
+
+
+# ---------- Coins ----------
+
+class CoinEvent(BaseModel):
+    amount: int
+    reason: str
+    created_at: str  # already formatted in Pakistan time
+
+
+class CoinSummary(BaseModel):
+    balance: int
+    earned_today: int
+    daily_cap: int
+    history: list[CoinEvent]  # newest first, at most 10
