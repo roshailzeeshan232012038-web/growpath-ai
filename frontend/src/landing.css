@@ -1,0 +1,506 @@
+/* ==========================================================
+   Landing page styles. Every class starts with "landing-"
+   so nothing here can change the rest of the app.
+   ========================================================== */
+
+.landing {
+  --green: #2e8b57;
+  --green-dark: #1f6e43;
+  --yellow: #ffd23f;
+  --yellow-soft: #fff6cc;
+  --blue: #38bdf8;
+  --blue-soft: #e0f4ff;
+  --orange: #fb923c;
+  --orange-dark: #c2410c;
+  --ink: #1f2d24;
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 19px;
+  line-height: 1.5;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Buttons (links styled as buttons) ---------- */
+.landing-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  min-height: 48px;          /* big enough to tap with a finger */
+  padding: 12px 22px;
+  border-radius: 999px;
+  border: 3px solid transparent;
+  font-size: 18px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.landing-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
+}
+
+.landing-btn:focus-visible,
+.landing-option:focus-visible,
+.landing-flip-hint:focus-visible,
+.landing-sprout-button:focus-visible {
+  outline: 4px solid var(--blue);
+  outline-offset: 3px;
+}
+
+.landing-btn-orange { background: var(--orange-dark); color: white; }
+.landing-btn-green  { background: var(--green-dark); color: white; }
+.landing-btn-blue   { background: #0369a1; color: white; }
+.landing-btn-outline { background: white; color: var(--green-dark); border-color: var(--green-dark); }
+.landing-btn-small { min-height: 44px; padding: 8px 18px; font-size: 16px; }
+.landing-btn-big   { min-height: 56px; padding: 14px 28px; font-size: 20px; }
+
+/* ---------- Navbar ---------- */
+.landing-nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+}
+
+.landing-logo {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--green-dark);
+  text-decoration: none;
+}
+
+.landing-nav-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+/* ---------- Hero ---------- */
+.landing-hero {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  align-items: center;
+  gap: 32px;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 56px 20px 64px;
+}
+
+.landing-hero h1 {
+  font-size: clamp(2rem, 5vw, 3.3rem);
+  line-height: 1.15;
+  margin: 0 0 16px;
+  color: var(--green-dark);
+}
+
+.landing-subline {
+  font-size: clamp(1.15rem, 2.4vw, 1.45rem);
+  margin: 0 0 28px;
+  color: #3d5446;
+}
+
+.landing-hero-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+/* ---------- Sprout ---------- */
+.landing-sprout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.landing-bubble {
+  position: relative;
+  max-width: 320px;
+  min-height: 3em;
+  margin: 0 0 18px;
+  padding: 14px 18px;
+  background: var(--yellow-soft);
+  border: 3px solid var(--yellow);
+  border-radius: 20px;
+  font-weight: 600;
+}
+
+.landing-bubble::after {          /* the little tail under the bubble */
+  content: "";
+  position: absolute;
+  bottom: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 12px solid transparent;
+  border-top-color: var(--yellow);
+  border-bottom: 0;
+}
+
+.landing-sprout-button {
+  position: relative;
+  width: 170px;
+  height: 170px;
+  margin: 0;
+  padding: 0;
+  border-radius: 50%;
+  border: 6px solid var(--green);
+  background: radial-gradient(circle at 50% 40%, #e9f9ee, #c9eed6);
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.landing-sprout-button:hover { transform: scale(1.05); }
+
+.landing-sprout-face {
+  font-size: 96px;
+  line-height: 1;
+}
+
+.landing-sprout-hand {
+  position: absolute;
+  right: -6px;
+  top: 18px;
+  font-size: 44px;
+  transform-origin: 70% 90%;
+  animation: landing-wave 0.9s ease-in-out;
+}
+
+.landing-sprout-name {
+  margin: 8px 0 0;
+  font-weight: 800;
+  color: var(--green-dark);
+}
+
+@keyframes landing-wave {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(25deg); }
+  40% { transform: rotate(-15deg); }
+  60% { transform: rotate(25deg); }
+  80% { transform: rotate(-10deg); }
+}
+
+/* ---------- Sections ---------- */
+.landing-section {
+  padding: 56px 20px;
+  text-align: center;
+}
+
+.landing-section > * {
+  max-width: 1100px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.landing-section h2 {
+  font-size: clamp(1.7rem, 4vw, 2.4rem);
+  margin: 0 0 8px;
+}
+
+.landing-section-intro {
+  margin: 0 auto 28px;
+  color: #3d5446;
+}
+
+.landing-section-yellow { background: var(--yellow-soft); }
+.landing-section-blue   { background: var(--blue-soft); }
+
+/* ---------- Try a question ---------- */
+.landing-question-card {
+  position: relative;
+  overflow: hidden;
+  max-width: 620px;
+  padding: 28px;
+  background: white;
+  border-radius: 24px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.landing-subject {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.landing-subject-maths   { background: var(--blue-soft); color: #075985; }
+.landing-subject-english { background: #ffe7d6; color: #9a3412; }
+
+.landing-question {
+  font-size: 1.5rem;
+  margin: 14px 0 20px;
+}
+
+.landing-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.landing-option {
+  margin: 0;
+  min-height: 56px;
+  padding: 12px;
+  border-radius: 16px;
+  border: 3px solid #cfe3d4;
+  background: white;
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.15s;
+}
+
+.landing-option:hover:not(:disabled) {
+  border-color: var(--green);
+  transform: translateY(-2px);
+}
+
+.landing-option:disabled { cursor: default; }
+.landing-option.is-correct { background: #d8f3e0; border-color: var(--green); }
+.landing-option.is-wrong   { background: #ffe1d1; border-color: var(--orange-dark); }
+.landing-option.is-faded   { opacity: 0.55; }
+
+.landing-feedback {
+  margin: 18px 0 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.landing-feedback.is-correct { color: var(--green-dark); }
+.landing-feedback.is-wrong   { color: #9a3412; }
+
+.landing-question-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+/* Confetti: small coloured boxes that fall and spin */
+.landing-confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.landing-confetti span {
+  position: absolute;
+  top: -12px;
+  width: 10px;
+  height: 14px;
+  border-radius: 2px;
+  animation-name: landing-fall;
+  animation-timing-function: ease-in;
+  animation-fill-mode: forwards;
+}
+
+@keyframes landing-fall {
+  to {
+    transform: translateY(460px) rotate(calc(var(--turn) * 720deg));
+    opacity: 0;
+  }
+}
+
+/* ---------- How it works ---------- */
+.landing-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.landing-step {
+  position: relative;
+  padding: 26px 18px 22px;
+  border-radius: 22px;
+  background: #f3f5f4;
+  border: 3px solid #e2e8e4;
+  opacity: 0.45;
+  transform: translateY(16px) scale(0.97);
+  transition: opacity 0.5s, transform 0.5s, background 0.5s, border-color 0.5s;
+}
+
+.landing-step.is-lit {
+  opacity: 1;
+  transform: none;
+}
+
+.landing-step:nth-child(1).is-lit { background: #e3f6ea; border-color: var(--green); }
+.landing-step:nth-child(2).is-lit { background: var(--blue-soft); border-color: var(--blue); }
+.landing-step:nth-child(3).is-lit { background: var(--yellow-soft); border-color: var(--yellow); }
+.landing-step:nth-child(4).is-lit { background: #ffeadb; border-color: var(--orange); }
+
+.landing-step-number {
+  position: absolute;
+  top: -16px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 36px;
+  height: 36px;
+  line-height: 36px;
+  border-radius: 50%;
+  background: var(--green-dark);
+  color: white;
+  font-weight: 800;
+}
+
+.landing-step-icon {
+  display: block;
+  font-size: 48px;
+}
+
+.landing-step h3 { margin: 8px 0 6px; }
+.landing-step p  { margin: 0; font-size: 17px; }
+
+/* ---------- Flip cards ---------- */
+.landing-flip-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 420px));
+  justify-content: center;
+  gap: 24px;
+}
+
+.landing-flip {
+  display: grid;            /* lets the card stretch so cards in a row match in height */
+  perspective: 1000px;      /* gives the 3D flip its depth */
+  cursor: pointer;
+  text-align: center;
+}
+
+.landing-flip-inner {
+  display: grid;            /* both faces sit in the same grid cell */
+  transition: transform 0.6s;
+  transform-style: preserve-3d;
+}
+
+.landing-flip.is-flipped .landing-flip-inner {
+  transform: rotateY(180deg);
+}
+
+.landing-flip-face {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 250px;
+  padding: 26px;
+  border-radius: 24px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.08);
+}
+
+.landing-flip-back {
+  transform: rotateY(180deg);
+  background: white;
+}
+
+.landing-flip-face h3 { margin: 8px 0; font-size: 1.5rem; }
+.landing-flip-face p  { margin: 0 0 8px; font-size: 1.15rem; }
+
+.landing-flip-back ul {
+  margin: 0 0 8px;
+  padding-left: 22px;
+  text-align: left;
+}
+
+.landing-flip-back li { margin-bottom: 6px; }
+
+.landing-flip-icon { font-size: 64px; }
+
+.landing-flip-green  .landing-flip-front { background: #e3f6ea; }
+.landing-flip-orange .landing-flip-front { background: #ffeadb; }
+.landing-flip-yellow .landing-flip-front { background: var(--yellow-soft); }
+.landing-flip-blue   .landing-flip-front { background: var(--blue-soft); }
+
+.landing-flip-green  .landing-flip-back { border: 4px solid var(--green); }
+.landing-flip-orange .landing-flip-back { border: 4px solid var(--orange); }
+.landing-flip-yellow .landing-flip-back { border: 4px solid var(--yellow); }
+.landing-flip-blue   .landing-flip-back { border: 4px solid var(--blue); }
+
+.landing-flip-hint {
+  margin: 10px 0 0;
+  min-height: 44px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 2px solid var(--green-dark);
+  background: white;
+  color: var(--green-dark);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.landing-cta { margin-top: 36px; }
+
+/* ---------- Footer ---------- */
+.landing-footer {
+  padding: 36px 20px;
+  background: var(--green-dark);
+  color: white;
+  text-align: center;
+  font-size: 16px;
+}
+
+.landing-footer p { margin: 4px 0; }
+
+.landing-footer-logo {
+  font-size: 22px;
+  font-weight: 800;
+}
+
+/* ---------- Tablet ---------- */
+@media (max-width: 900px) {
+  .landing-steps { grid-template-columns: repeat(2, 1fr); row-gap: 30px; }
+}
+
+/* ---------- Phone ---------- */
+@media (max-width: 700px) {
+  .landing-hero {
+    grid-template-columns: 1fr;
+    text-align: center;
+    padding-top: 32px;
+  }
+  .landing-hero-buttons { justify-content: center; }
+  .landing-hero-buttons .landing-btn { width: 100%; }
+  .landing-flip-grid { grid-template-columns: 1fr; }
+  .landing-question-card { padding: 20px; }
+}
+
+@media (max-width: 480px) {
+  .landing-steps { grid-template-columns: 1fr; }
+  .landing-options { grid-template-columns: 1fr; }
+  .landing-logo { font-size: 18px; }
+  .landing-btn-small { padding: 8px 12px; }
+}
+
+/* ---------- Less motion for people who ask for it ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .landing *,
+  .landing *::before,
+  .landing *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .landing-step { opacity: 1; transform: none; }
+}

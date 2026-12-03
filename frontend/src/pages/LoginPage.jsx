@@ -39,6 +39,7 @@ function LoginPage() {
   return (
     <div className="login-page">
       <form className="card login-card" onSubmit={handleSubmit} noValidate>
+        <Link to="/" className="back-link">← Back to home</Link>
         <h1>🌱 GrowPath AI</h1>
         <p className="subtitle">Learn, practise and grow every day!</p>
 

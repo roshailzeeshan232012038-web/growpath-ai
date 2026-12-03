@@ -81,6 +81,7 @@ function RegisterPage() {
   return (
     <div className="login-page">
       <form className="card login-card" onSubmit={handleSubmit} noValidate>
+        <Link to="/" className="back-link">← Back to home</Link>
         <h1>🌱 Join GrowPath AI</h1>
         <p className="subtitle">Create your account to start learning.</p>
 
