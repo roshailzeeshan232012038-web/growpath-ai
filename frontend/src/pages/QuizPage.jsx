@@ -123,6 +123,8 @@ function QuizResult({ quiz, result, onRetry }) {
       <div className="card result">
         <div className="result-emoji">{emoji}</div>
         <h1>You scored {result.score} out of {result.total} ({result.percentage}%)</h1>
+
+        <h2 className="smart-title">🧠 Smart feedback</h2>
         <div className={`recommendation rec-${rec.type}`}>
           <p>{rec.message}</p>
           {rec.type === "next_topic" && (
@@ -132,6 +134,45 @@ function QuizResult({ quiz, result, onRetry }) {
             <Link to={`/student/topic/${quiz.topic_id}`} className="button-link">Read the lesson again 📖</Link>
           )}
         </div>
+
+        <div className="strength-grid">
+          <div className="strength-box strength-strong">
+            <h3>💪 Strong topics</h3>
+            {result.strong_topics.length === 0 ? (
+              <p className="hint">Score 80% or more in a quiz to add a strong topic!</p>
+            ) : (
+              <ul>
+                {result.strong_topics.map((t) => (
+                  <li key={t.topic_id}>{t.topic_title} <span className="hint">({t.subject_name}, best {t.best_percentage}%)</span></li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <div className="strength-box strength-weak">
+            <h3>🎯 Needs more practice</h3>
+            {result.weak_topics.length === 0 ? (
+              <p className="hint">Nothing here. Great job! 🎉</p>
+            ) : (
+              <ul>
+                {result.weak_topics.map((t) => (
+                  <li key={t.topic_id}>{t.topic_title} <span className="hint">({t.subject_name}, best {t.best_percentage}%)</span></li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+
+        <div className="practice-box">
+          <h3>📝 Recommended practice</h3>
+          <ul>
+            {result.practice.map((p, index) => (
+              <li key={index}>
+                {p.topic_id ? <Link to={`/student/topic/${p.topic_id}`}>{p.message}</Link> : p.message}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <p className="hint">Smart feedback is worked out from all your quiz scores.</p>
         <div className="result-actions">
           <button onClick={onRetry}>Try the quiz again 🔁</button>
           <Link to="/student" className="button-link secondary-link">Back to my subjects</Link>

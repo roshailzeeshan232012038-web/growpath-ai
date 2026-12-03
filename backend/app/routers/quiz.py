@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 from app import models
 from app.auth import require_student
 from app.database import get_db
-from app.progress import percent
+from app.progress import build_progress, percent
 from app.recommendations import recommend_after_quiz
 from app.routers.content import get_topic_or_404
 from app.schemas import QuizResult, QuizSubmission
@@ -59,6 +59,17 @@ def submit_quiz(
     db.commit()
 
     percentage = percent(score, len(questions))
+
+    # Smart feedback: look at the student's whole history (including this attempt)
+    # and sort the topics they have tried into "strong" and "needs practice".
+    progress = build_progress(db, student)
+    tried = [t for t in progress["topics"] if t["best_percentage"] is not None]
+    strong = [t for t in tried if t["status"] == "mastered"]
+    weak = sorted(
+        (t for t in tried if t["status"] in ("needs_revision", "practising")),
+        key=lambda t: t["best_percentage"],  # weakest first
+    )
+
     return {
         "attempt_id": attempt.id,
         "score": score,
@@ -66,4 +77,7 @@ def submit_quiz(
         "percentage": percentage,
         "results": results,
         "recommendation": recommend_after_quiz(db, topic, percentage),
+        "strong_topics": strong,
+        "weak_topics": weak,
+        "practice": progress["recommendations"],
     }

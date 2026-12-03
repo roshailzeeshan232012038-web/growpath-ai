@@ -42,6 +42,19 @@ function RegisterPage() {
     setError("");
     setSuccess("");
 
+    // Friendly checks before we call the server (the server checks again too)
+    if (!fullName.trim()) {
+      setError("Please enter your full name.");
+      return;
+    }
+    if (!username.trim()) {
+      setError("Please choose a username.");
+      return;
+    }
+    if (!password) {
+      setError("Please choose a password.");
+      return;
+    }
     if (role === "student" && !parentUsername.trim()) {
       setError("Please enter your parent's username.");
       return;
@@ -67,7 +80,7 @@ function RegisterPage() {
 
   return (
     <div className="login-page">
-      <form className="card login-card" onSubmit={handleSubmit}>
+      <form className="card login-card" onSubmit={handleSubmit} noValidate>
         <h1>🌱 Join GrowPath AI</h1>
         <p className="subtitle">Create your account to start learning.</p>
 

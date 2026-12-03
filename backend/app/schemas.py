@@ -95,6 +95,14 @@ class Recommendation(BaseModel):
     topic_title: str | None = None
 
 
+class TopicPerformance(BaseModel):
+    """One topic in the Smart feedback 'strong' or 'needs practice' lists."""
+    topic_id: int
+    topic_title: str
+    subject_name: str
+    best_percentage: int
+
+
 class QuizResult(BaseModel):
     attempt_id: int
     score: int
@@ -102,6 +110,10 @@ class QuizResult(BaseModel):
     percentage: int
     results: list[QuestionResult]
     recommendation: Recommendation
+    # Smart feedback: built from ALL of the student's quiz history, not just this quiz
+    strong_topics: list[TopicPerformance]
+    weak_topics: list[TopicPerformance]
+    practice: list[Recommendation]
 
 
 # ---------- Progress ----------

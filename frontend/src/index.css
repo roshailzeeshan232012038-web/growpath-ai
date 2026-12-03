@@ -454,3 +454,46 @@ td {
 th {
   color: #4f6b58;
 }
+
+/* Smart feedback (result page) */
+.smart-title {
+  margin: 24px 0 0;
+}
+
+.strength-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  text-align: left;
+}
+
+.strength-box,
+.practice-box {
+  border-radius: 12px;
+  padding: 16px;
+  text-align: left;
+}
+
+.strength-box h3,
+.practice-box h3 {
+  margin: 0 0 8px;
+}
+
+.strength-box ul,
+.practice-box ul {
+  margin: 0;
+  padding-left: 22px;
+}
+
+.strength-box li,
+.practice-box li {
+  margin-bottom: 6px;
+}
+
+.strength-strong { background: #d8f3e0; }
+.strength-weak { background: #fff3c4; }
+
+.practice-box {
+  background: #eaf2ff;
+  margin: 16px 0 4px;
+}

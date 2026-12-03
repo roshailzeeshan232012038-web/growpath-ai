@@ -14,6 +14,17 @@ function LoginPage() {
   async function handleSubmit(event) {
     event.preventDefault(); // stop the browser from reloading the page
     setError("");
+
+    // Friendly checks before we call the server
+    if (!username.trim()) {
+      setError("Please enter your username.");
+      return;
+    }
+    if (!password) {
+      setError("Please enter your password.");
+      return;
+    }
+
     setSubmitting(true);
     try {
       const user = await login(username, password);
@@ -27,7 +38,7 @@ function LoginPage() {
 
   return (
     <div className="login-page">
-      <form className="card login-card" onSubmit={handleSubmit}>
+      <form className="card login-card" onSubmit={handleSubmit} noValidate>
         <h1>🌱 GrowPath AI</h1>
         <p className="subtitle">Learn, practise and grow every day!</p>
 
