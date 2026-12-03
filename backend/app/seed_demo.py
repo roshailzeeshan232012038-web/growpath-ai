@@ -27,6 +27,14 @@ STUDENT = {"username": "sara", "full_name": "Sara Raza", "password": "sara123"}
 #   Adjectives: 3/5 -> still practising
 #   Decimals: 2/5 -> needs revision (so the dashboard has something to recommend)
 # The last three days in a row also give a 3-day streak once streaks are built.
+# Rewards the demo parent has set up. Sara starts with 50 coins:
+# she can afford the storybook straight away, and has to keep going for the others.
+REWARDS = [
+    ("📚", "New storybook", 40),
+    ("🏞️", "Trip to the park", 100),
+    ("🍕", "Pizza night", 300),
+]
+
 HISTORY = [
     (6, "Fractions", 3),
     (4, "Nouns", 4),
@@ -59,6 +67,7 @@ def delete_demo_accounts(db) -> None:
         if attempt_ids:
             db.query(models.AttemptAnswer).filter(models.AttemptAnswer.attempt_id.in_(attempt_ids)).delete()
         db.query(models.QuizAttempt).filter_by(student_id=student.id).delete()
+        db.query(models.Redemption).filter_by(student_id=student.id).delete()
         db.query(models.CoinTransaction).filter_by(student_id=student.id).delete()
         db.query(models.StudentBadge).filter_by(student_id=student.id).delete()
         db.query(models.AIInteraction).filter_by(student_id=student.id).delete()
@@ -68,6 +77,10 @@ def delete_demo_accounts(db) -> None:
     if parent:
         # Safety: never delete a parent who still has other children linked
         if db.query(models.User).filter_by(parent_id=parent.id).count() == 0:
+            reward_ids = [r.id for r in db.query(models.Reward).filter_by(parent_id=parent.id)]
+            if reward_ids:
+                db.query(models.Redemption).filter(models.Redemption.reward_id.in_(reward_ids)).delete()
+            db.query(models.Reward).filter_by(parent_id=parent.id).delete()
             db.delete(parent)
         else:
             print(f"Note: '{PARENT['username']}' still has other children linked, so it was kept.")
@@ -139,6 +152,9 @@ def seed_demo(reset: bool = False) -> None:
         )
         db.add(student)
         db.flush()
+
+        for emoji, title, cost in REWARDS:
+            db.add(models.Reward(parent_id=parent.id, title=title, emoji=emoji, coin_cost=cost))
 
         topics = {t.title: t for t in db.query(models.Topic).all()}
         for n, (days_ago, title, correct) in enumerate(HISTORY):

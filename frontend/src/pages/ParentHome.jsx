@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { apiFetch } from "../api";
 import { useAuth } from "../AuthContext";
+import ParentRewards from "../components/ParentRewards";
 import StatusBadge from "../components/StatusBadge";
 import TopBar from "../components/TopBar";
 
@@ -14,6 +15,13 @@ function ParentHome() {
       .then(setChildren)
       .catch((err) => setError(err.message));
   }, []);
+
+  // After a reward is approved, reload so the child's coin balance is up to date
+  function reloadChildren() {
+    apiFetch("/api/parent/children")
+      .then(setChildren)
+      .catch((err) => setError(err.message));
+  }
 
   return (
     <div className="page">
@@ -44,7 +52,7 @@ function ParentHome() {
             </div>
             <div className="stat card stat-coins">
               <span className="stat-number">🪙 {child.coin_balance}</span>
-              <span>Coins earned</span>
+              <span>Coin balance</span>
             </div>
             <div className="stat card stat-streak">
               <span className="stat-number">🔥 {child.streak}</span>
@@ -115,6 +123,8 @@ function ParentHome() {
           </div>
         </section>
       ))}
+
+      {children?.length > 0 && <ParentRewards onCoinsChanged={reloadChildren} />}
     </div>
   );
 }

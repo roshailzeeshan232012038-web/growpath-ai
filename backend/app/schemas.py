@@ -206,3 +206,38 @@ class CoinSummary(BaseModel):
 class BadgeSummary(BaseModel):
     streak: int
     badges: list[BadgeOut]  # all badges, earned and locked
+
+
+# ---------- Rewards ----------
+
+class RewardOut(BaseModel):
+    id: int
+    title: str
+    emoji: str
+    coin_cost: int
+    can_afford: bool | None = None  # only filled in for students
+
+
+class RedemptionOut(BaseModel):
+    id: int
+    student_name: str
+    reward_title: str
+    reward_emoji: str
+    coin_cost: int
+    status: str  # "pending", "approved" or "rejected"
+    created_at: str
+    decided_at: str | None = None
+
+
+class ParentRewardsOut(BaseModel):
+    rewards: list[RewardOut]
+    requests: list[RedemptionOut]
+    emoji_choices: list[str]
+
+
+class StudentRewardsOut(BaseModel):
+    balance: int
+    waiting: int     # coins tied up in requests waiting for the parent
+    available: int   # balance - waiting
+    rewards: list[RewardOut]
+    requests: list[RedemptionOut]

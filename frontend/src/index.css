@@ -701,3 +701,111 @@ th {
   .popup,
   .popup-badge-emoji { animation: none; }
 }
+
+/* Rewards */
+.success {
+  color: #1e7a45;
+  font-weight: 700;
+}
+
+.rewards-link {
+  margin: 0 0 16px;
+  background: #c2410c;
+}
+
+.reward-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  padding: 0;
+  margin: 16px 0;
+  list-style: none;
+}
+
+.reward-grid .card + .card { margin-top: 0; }
+
+.reward-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  padding: 24px 16px;
+}
+
+.reward-card button { margin-top: 8px; width: 100%; }
+.reward-card button:disabled { background: #b9c4bd; opacity: 1; cursor: not-allowed; }
+.reward-card.is-locked { background: #f6f7f6; }
+.reward-emoji { font-size: 52px; }
+.reward-title { font-size: 20px; font-weight: 800; }
+.reward-cost { font-weight: 700; color: #b7791f; }
+
+.my-requests h2 { margin-top: 0; }
+
+.request-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.request-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid #e3efe6;
+}
+
+.request-list button { margin-top: 0; }
+
+.request-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.request-status {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.request-pending { background: #fff3c4; color: #8a6d00; }
+.request-approved { background: #d8f3e0; color: #1e7a45; }
+.request-rejected { background: #fde2df; color: #a93226; }
+
+.parent-rewards { margin-top: 36px; }
+.parent-rewards h3 { margin-top: 0; }
+
+.reward-form {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 2px dashed #e3efe6;
+}
+
+.reward-form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.reward-form-row label {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  gap: 6px;
+}
+
+.reward-form-title { flex: 1; min-width: 180px; }
+.reward-form-row input[type="number"] { width: 110px; }
+
+.reward-form select {
+  font-size: 22px;
+  padding: 8px;
+  border: 2px solid #cfe3d4;
+  border-radius: 10px;
+  background: white;
+}

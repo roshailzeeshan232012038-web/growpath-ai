@@ -73,6 +73,10 @@ function StudentHome() {
         </div>
       )}
 
+      {coins && (
+        <Link to="/student/rewards" className="button-link rewards-link">🎁 Spend my coins on rewards</Link>
+      )}
+
       {progress && (
         <div className="card next-steps">
           <h2>⭐ Your next steps</h2>

@@ -6,6 +6,7 @@ import LoginPage from "./pages/LoginPage";
 import ParentHome from "./pages/ParentHome";
 import QuizPage from "./pages/QuizPage";
 import RegisterPage from "./pages/RegisterPage";
+import RewardsPage from "./pages/RewardsPage";
 import StudentHome from "./pages/StudentHome";
 import TopicPage from "./pages/TopicPage";
 
@@ -47,6 +48,14 @@ function App() {
             element={
               <ProtectedRoute role="student">
                 <QuizPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/student/rewards"
+            element={
+              <ProtectedRoute role="student">
+                <RewardsPage />
               </ProtectedRoute>
             }
           />

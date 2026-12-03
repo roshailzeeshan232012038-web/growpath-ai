@@ -156,3 +156,33 @@ class StudentBadge(Base):
 
     # The database itself refuses to give the same badge twice
     __table_args__ = (UniqueConstraint("student_id", "badge_id", name="uq_student_badge"),)
+
+
+class Reward(Base):
+    """A prize a parent sets up, e.g. "🍕 Pizza night" for 300 coins. No real money is involved."""
+    __tablename__ = "rewards"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    parent_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    title: Mapped[str] = mapped_column(String(60))
+    emoji: Mapped[str] = mapped_column(String(10), default="🎁")
+    coin_cost: Mapped[int] = mapped_column(Integer)
+    active: Mapped[bool] = mapped_column(Boolean, default=True)  # False = removed by the parent
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now)
+
+
+class Redemption(Base):
+    """A child's request to swap coins for a reward. Status: pending, approved or rejected."""
+    __tablename__ = "redemptions"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    student_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    reward_id: Mapped[int] = mapped_column(ForeignKey("rewards.id"))
+    status: Mapped[str] = mapped_column(String(20), default="pending")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now)
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    # The negative coin transaction created when the parent approved
+    coin_transaction_id: Mapped[int | None] = mapped_column(ForeignKey("coin_transactions.id"), nullable=True)
+
+    student: Mapped["User"] = relationship()
+    reward: Mapped["Reward"] = relationship()
