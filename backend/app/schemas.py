@@ -95,6 +95,15 @@ class Recommendation(BaseModel):
     topic_title: str | None = None
 
 
+class BadgeOut(BaseModel):
+    code: str
+    name: str
+    emoji: str
+    description: str
+    earned: bool
+    earned_at: str | None = None  # Pakistan time
+
+
 class CoinReason(BaseModel):
     amount: int
     label: str  # e.g. "First completion"
@@ -124,6 +133,9 @@ class QuizResult(BaseModel):
     coin_reasons: list[CoinReason]
     new_balance: int
     coin_message: str | None = None  # e.g. the daily-cap message
+    # Badges and streak
+    new_badges: list[BadgeOut]
+    streak: int
 
 
 
@@ -158,6 +170,8 @@ class StudentProgress(BaseModel):
     recent_attempts: list[AttemptSummary]
     recommendations: list[Recommendation]
     coin_balance: int
+    streak: int
+    earned_badges: list[BadgeOut]
 
 
 # ---------- AI tutor ----------
@@ -185,3 +199,10 @@ class CoinSummary(BaseModel):
     earned_today: int
     daily_cap: int
     history: list[CoinEvent]  # newest first, at most 10
+
+
+# ---------- Badges ----------
+
+class BadgeSummary(BaseModel):
+    streak: int
+    badges: list[BadgeOut]  # all badges, earned and locked

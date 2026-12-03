@@ -12,6 +12,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 
 from app import models
+from app.badges import award_badges, ensure_badges
 from app.coins import award_coins, coin_balance
 from app.database import Base, SessionLocal, engine
 from app.security import hash_password
@@ -59,6 +60,7 @@ def delete_demo_accounts(db) -> None:
             db.query(models.AttemptAnswer).filter(models.AttemptAnswer.attempt_id.in_(attempt_ids)).delete()
         db.query(models.QuizAttempt).filter_by(student_id=student.id).delete()
         db.query(models.CoinTransaction).filter_by(student_id=student.id).delete()
+        db.query(models.StudentBadge).filter_by(student_id=student.id).delete()
         db.query(models.AIInteraction).filter_by(student_id=student.id).delete()
         db.delete(student)
         db.flush()
@@ -104,6 +106,8 @@ def seed_demo(reset: bool = False) -> None:
             print("No lessons found. Run 'python -m app.seed' first.")
             return
 
+        ensure_badges(db)
+
         if reset:
             delete_demo_accounts(db)
             print("Old demo accounts removed.")
@@ -139,13 +143,15 @@ def seed_demo(reset: bool = False) -> None:
         topics = {t.title: t for t in db.query(models.Topic).all()}
         for n, (days_ago, title, correct) in enumerate(HISTORY):
             attempt = add_attempt(db, student, topics[title], correct, utc_time(days_ago, minute=n))
-            award_coins(db, student, attempt)  # the same coin rules the real app uses
+            award_coins(db, student, attempt)    # the same coin rules the real app uses
+            award_badges(db, student, attempt)   # the same badge rules too
 
         db.commit()
         print("Done! Demo accounts created:")
         print(f"  Parent : {PARENT['username']} / {PARENT['password']}")
         print(f"  Student: {STUDENT['username']} / {STUDENT['password']}  ({len(HISTORY)} quizzes of history, "
-              f"{coin_balance(db, student.id)} coins)")
+              f"{coin_balance(db, student.id)} coins, "
+              f"{db.query(models.StudentBadge).filter_by(student_id=student.id).count()} badges)")
     finally:
         db.close()
 

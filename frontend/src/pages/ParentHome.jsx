@@ -46,6 +46,23 @@ function ParentHome() {
               <span className="stat-number">🪙 {child.coin_balance}</span>
               <span>Coins earned</span>
             </div>
+            <div className="stat card stat-streak">
+              <span className="stat-number">🔥 {child.streak}</span>
+              <span>Day streak</span>
+            </div>
+          </div>
+
+          <div className="card">
+            <h3>🏅 Badges earned</h3>
+            {child.earned_badges.length === 0 ? (
+              <p className="hint">No badges yet. They will appear here as {child.student_name} earns them.</p>
+            ) : (
+              <ul className="parent-badges">
+                {child.earned_badges.map((b) => (
+                  <li key={b.code}><span aria-hidden="true">{b.emoji}</span> {b.name} <span className="hint">({b.earned_at})</span></li>
+                ))}
+              </ul>
+            )}
           </div>
 
           <div className="card next-steps">

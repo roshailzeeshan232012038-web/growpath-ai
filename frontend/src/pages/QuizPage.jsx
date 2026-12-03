@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { apiFetch } from "../api";
+import BadgePopup from "../components/BadgePopup";
 import TopBar from "../components/TopBar";
 
 function QuizPage() {
@@ -110,6 +111,8 @@ function QuizPage() {
 function QuizResult({ quiz, result, onRetry }) {
   const emoji = result.percentage >= 80 ? "🏆" : result.percentage >= 50 ? "👍" : "💪";
   const rec = result.recommendation;
+  const [showBadges, setShowBadges] = useState(result.new_badges.length > 0);
+  const closeBadges = useCallback(() => setShowBadges(false), []);
 
   // Find the text of an option from its id.
   function optionText(questionId, optionId) {
@@ -120,6 +123,7 @@ function QuizResult({ quiz, result, onRetry }) {
   return (
     <div className="page">
       <TopBar />
+      {showBadges && <BadgePopup badges={result.new_badges} onClose={closeBadges} />}
       <div className="card result">
         <div className="result-emoji">{emoji}</div>
         <h1>You scored {result.score} out of {result.total} ({result.percentage}%)</h1>
@@ -142,6 +146,9 @@ function QuizResult({ quiz, result, onRetry }) {
           )}
           {result.coin_message && <p className="coin-cap">{result.coin_message}</p>}
           <p className="hint">Your coins: 🪙 {result.new_balance}</p>
+          {result.streak > 0 && (
+            <p className="streak-line">🔥 {result.streak}-day streak{result.streak >= 3 ? "! Keep it up!" : ""}</p>
+          )}
         </div>
 
         <h2 className="smart-title">🧠 Smart feedback</h2>

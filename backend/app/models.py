@@ -1,6 +1,6 @@
 from datetime import date, datetime
 
-from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Index, Integer, String, Text, func, text
+from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Index, Integer, String, Text, UniqueConstraint, func, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -129,3 +129,30 @@ class CoinTransaction(Base):
         Index("uq_coin_improvement_day", "student_id", "topic_id", "award_day", unique=True,
               postgresql_where=text("kind = 'improvement'"), sqlite_where=text("kind = 'improvement'")),
     )
+
+
+class Badge(Base):
+    """A badge that can be earned (the 4 rows are created automatically at startup)."""
+    __tablename__ = "badges"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    code: Mapped[str] = mapped_column(String(30), unique=True)  # e.g. "maths_star", used by the rules
+    name: Mapped[str] = mapped_column(String(50))
+    emoji: Mapped[str] = mapped_column(String(10))
+    description: Mapped[str] = mapped_column(String(150))       # how to earn it
+    sort_order: Mapped[int] = mapped_column(Integer, default=1)
+
+
+class StudentBadge(Base):
+    """A badge a student has earned. One row per student per badge."""
+    __tablename__ = "student_badges"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    student_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    badge_id: Mapped[int] = mapped_column(ForeignKey("badges.id"))
+    earned_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now)
+
+    badge: Mapped["Badge"] = relationship()
+
+    # The database itself refuses to give the same badge twice
+    __table_args__ = (UniqueConstraint("student_id", "badge_id", name="uq_student_badge"),)

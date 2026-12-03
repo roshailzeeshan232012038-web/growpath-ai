@@ -2,6 +2,7 @@
 from sqlalchemy.orm import Session
 
 from app import models
+from app.badges import badge_shelf, current_streak
 from app.coins import coin_balance
 from app.recommendations import recommend_overall, status_for
 from app.timeutil import format_pakistan
@@ -64,4 +65,6 @@ def build_progress(db: Session, student: models.User) -> dict:
         "recent_attempts": recent,
         "recommendations": recommend_overall(topic_rows),
         "coin_balance": coin_balance(db, student.id),
+        "streak": current_streak(db, student.id),
+        "earned_badges": [b for b in badge_shelf(db, student.id) if b["earned"]],
     }

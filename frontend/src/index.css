@@ -580,3 +580,124 @@ th {
   .coin-pop,
   .coin-spin { animation: none; }
 }
+
+/* Badges and streak */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.stat-streak .stat-number { color: #d9480f; }
+
+.streak-line {
+  font-weight: 700;
+  color: #d9480f;
+}
+
+.badge-card { margin-top: 28px; }
+.badge-card h2 { margin-top: 0; }
+
+.badge-shelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 14px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.shelf-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  padding: 16px 12px;
+  border-radius: 16px;
+}
+
+.shelf-badge.is-earned {
+  background: #fff8e1;
+  border: 3px solid #f6d860;
+}
+
+.shelf-badge.is-locked {
+  background: #f1f3f2;
+  border: 3px dashed #cfd8d3;
+  color: #6b7a71;
+}
+
+.shelf-emoji { font-size: 44px; }
+.shelf-badge.is-locked .shelf-emoji { filter: grayscale(1); opacity: 0.45; }
+.shelf-name { font-weight: 800; }
+.shelf-detail { font-size: 14px; }
+.shelf-lock { font-size: 13px; font-weight: 700; }
+
+.parent-badges {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.parent-badges li { margin: 6px 0; }
+
+/* "New badge unlocked!" pop-up */
+.popup-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(20, 40, 28, 0.55);
+}
+
+.popup {
+  width: 100%;
+  max-width: 380px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 28px;
+  border-radius: 24px;
+  background: white;
+  text-align: center;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+  animation: popup-in 0.4s ease-out;
+}
+
+.popup h2 { margin: 0 0 12px; }
+
+.popup-badge { margin: 12px 0; }
+
+.popup-badge-emoji {
+  display: inline-block;
+  font-size: 72px;
+  animation: badge-bounce 0.9s ease-out;
+}
+
+.popup-badge-name {
+  margin: 4px 0;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+@keyframes popup-in {
+  from { transform: scale(0.7); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@keyframes badge-bounce {
+  0% { transform: scale(0.2) rotate(-20deg); }
+  60% { transform: scale(1.25) rotate(8deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .popup,
+  .popup-badge-emoji { animation: none; }
+}

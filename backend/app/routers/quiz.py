@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from app import models
 from app.auth import require_student
+from app.badges import award_badges, current_streak
 from app.coins import award_coins
 from app.database import get_db
 from app.progress import build_progress, percent
@@ -64,6 +65,7 @@ def submit_quiz(
     # either the attempt and its coins are both saved, or neither is.
     try:
         coins = award_coins(db, student, attempt)
+        new_badges = award_badges(db, student, attempt)
         db.commit()
     except IntegrityError:
         # The database refused a duplicate bonus (e.g. the same quiz submitted twice at once)
@@ -93,4 +95,6 @@ def submit_quiz(
         "weak_topics": weak,
         "practice": progress["recommendations"],
         **coins,  # coins_earned, coin_reasons, new_balance, coin_message
+        "new_badges": new_badges,
+        "streak": current_streak(db, student.id),
     }

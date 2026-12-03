@@ -5,10 +5,16 @@ from sqlalchemy.orm import Session
 
 from app import models
 from app.database import Base, engine, get_db
-from app.routers import auth, coins, content, progress, quiz, tutor, register
+from app.badges import ensure_badges
+from app.database import SessionLocal
+from app.routers import auth, badges, coins, content, progress, quiz, tutor, register
 
 # Create any tables that don't exist yet
 Base.metadata.create_all(bind=engine)
+
+# Make sure the 4 badges exist
+with SessionLocal() as _db:
+    ensure_badges(_db)
 
 app = FastAPI(title="GrowPath AI API", version="0.2.0")
 
@@ -26,6 +32,7 @@ app.include_router(progress.router)
 app.include_router(tutor.router)
 app.include_router(register.router)
 app.include_router(coins.router)
+app.include_router(badges.router)
 
 
 @app.get("/api/health")

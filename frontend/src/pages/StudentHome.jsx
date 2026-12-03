@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiFetch } from "../api";
 import { useAuth } from "../AuthContext";
+import BadgeShelf from "../components/BadgeShelf";
 import StatusBadge from "../components/StatusBadge";
 import TopBar from "../components/TopBar";
 
@@ -12,14 +13,21 @@ function StudentHome() {
   const [subjects, setSubjects] = useState([]);
   const [progress, setProgress] = useState(null);
   const [coins, setCoins] = useState(null);
+  const [badges, setBadges] = useState(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    Promise.all([apiFetch("/api/subjects"), apiFetch("/api/progress/me"), apiFetch("/api/coins/me")])
-      .then(([subjectData, progressData, coinData]) => {
+    Promise.all([
+      apiFetch("/api/subjects"),
+      apiFetch("/api/progress/me"),
+      apiFetch("/api/coins/me"),
+      apiFetch("/api/badges/me"),
+    ])
+      .then(([subjectData, progressData, coinData, badgeData]) => {
         setSubjects(subjectData);
         setProgress(progressData);
         setCoins(coinData);
+        setBadges(badgeData);
       })
       .catch((err) => setError(err.message));
   }, []);
@@ -55,6 +63,13 @@ function StudentHome() {
               <span className="hint">{coins.earned_today}/{coins.daily_cap} earned today</span>
             </div>
           )}
+          {badges && (
+            <div className="stat card stat-streak">
+              <span className="stat-number">🔥 {badges.streak}</span>
+              <span>Day streak</span>
+              <span className="hint">{badges.streak > 0 ? "Do a quiz every day!" : "Do a quiz today to start!"}</span>
+            </div>
+          )}
         </div>
       )}
 
@@ -84,6 +99,13 @@ function StudentHome() {
           </div>
         </section>
       ))}
+
+      {badges && (
+        <div className="card badge-card">
+          <h2>🏅 My badges</h2>
+          <BadgeShelf badges={badges.badges} />
+        </div>
+      )}
 
       {coins && (
         <div className="card coin-history">
