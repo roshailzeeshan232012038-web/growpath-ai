@@ -1,0 +1,45 @@
+// GrowPath AI - system architecture (render: dot -Tsvg architecture.dot -o architecture.svg)
+digraph Architecture {
+  graph [rankdir=TB, fontname="Helvetica", nodesep=0.3, ranksep=0.55, pad=0.3, compound=true, newrank=true,
+         label="GrowPath AI: System Architecture (three tiers + external AI service)", labelloc=t, fontsize=18];
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=10.5, fillcolor="white", color="#3d5446", margin="0.15,0.06"];
+  edge [fontname="Helvetica", fontsize=9.5, color="#3d5446"];
+
+  users [shape=plaintext, style="", label="👦 Student\n👩 Parent\n(web browser,\nlaptop or phone)", fontsize=12];
+
+  subgraph cluster_front {
+    label="Presentation tier: React SPA (Vite) · localhost:5173"; style="rounded,filled"; fillcolor="#e0f4ff"; color="#0369a1"; fontsize=12;
+    pages [label="Pages\nLanding · Register · Login\nStudent Dashboard · Lesson · Quiz/Result\nRewards · Parent Dashboard"];
+    comps [label="Components\nSprout · TryQuestion · FlipCard\nTutorChat · BadgePopup · BadgeShelf\nParentRewards · StatusBadge"];
+    routing [label="React Router + ProtectedRoute\n(role-based pages)"];
+    authctx [label="AuthContext\n(JWT token in localStorage)"];
+    api [label="api.js\napiFetch() adds\nAuthorization: Bearer token"];
+    pages -> comps [arrowhead=none, style=dotted]; routing -> pages; pages -> authctx [style=dotted, arrowhead=none]; pages -> api;
+  }
+
+  subgraph cluster_back {
+    label="Application tier: FastAPI (Python) · localhost:8000"; style="rounded,filled"; fillcolor="#e3f6ea"; color="#1f6e43"; fontsize=12;
+    cors [label="CORS (allows the frontend origin)\nPydantic request validation"];
+    routers [label="REST routers (/api/...)\nauth · register · content · quiz\nprogress · coins · badges · rewards · tutor"];
+    authsvc [label="Security\nJWT create/verify (PyJWT)\nbcrypt password hashing\nrequire_student / require_parent"];
+    services [label="Business rules\nrecommendations (Smart feedback)\ncoins (ledger, daily cap)\nbadges + streak · rewards\ntimeutil (Asia/Karachi)"];
+    tutor [label="ai_tutor.ask_ai()\nwith safe fallback"];
+    orm [label="SQLAlchemy ORM\nmodels.py (13 tables)\none transaction per quiz submit"];
+    cors -> routers; routers -> authsvc; routers -> services; routers -> tutor; services -> orm; routers -> orm;
+  }
+
+  subgraph cluster_data {
+    label="Data tier"; style="rounded,filled"; fillcolor="#fff6cc"; color="#b7791f"; fontsize=12;
+    db [shape=cylinder, label="Neon\n(hosted PostgreSQL)\nusers · content · attempts\ncoins · badges · rewards", fillcolor="white"];
+  }
+
+  gemini [label="Google Gemini API\n(external AI service)\ncurrently blocked by billing\n→ fallback reply", fillcolor="#fde2df", color="#a93226"];
+  ml [label="Planned (Week 15+)\nscikit-learn recommender\nquestionnaire + quiz history\n→ interests and skills", style="rounded,dashed,filled", fillcolor="#f6f7f6", color="#9aa9a0"];
+
+  users -> routing [label="HTTP(S)", lhead=cluster_front];
+  api -> cors [label="  JSON over HTTP(S)\n  JWT bearer token", lhead=cluster_back, ltail=cluster_front];
+  orm -> db [label="  SQL over TLS\n  (DATABASE_URL in .env)"];
+  tutor -> gemini [label="  HTTPS (httpx)\n  GEMINI_API_KEY in .env"];
+  services -> ml [style=dashed, color="#9aa9a0", label="  planned"];
+  ml -> db [style=dashed, color="#9aa9a0"];
+}
