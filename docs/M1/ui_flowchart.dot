@@ -1,0 +1,111 @@
+// GrowPath AI - UI flowchart (Midterm M1)
+// Render: dot -Tsvg ui_flowchart.dot -o ui_flowchart.svg
+digraph GrowPath {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=13, nodesep=0.45, ranksep=0.55, pad=0.3, bgcolor="white",
+         label="GrowPath AI: UI Flowchart (screen IDs match the M1 screenshots)", labelloc=t, fontsize=20];
+  node  [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", fillcolor="#e3f6ea", color="#1f6e43", penwidth=1.4, margin="0.18,0.08"];
+  edge  [fontname="Helvetica", fontsize=10, color="#3d5446", arrowsize=0.8];
+
+  // ---------- legend ----------
+  subgraph cluster_legend {
+    label="Legend"; fontsize=12; style="rounded,dashed"; color="#9aa9a0";
+    lg_screen [label="Screen", fillcolor="#e3f6ea"];
+    lg_popup  [label="Pop-up / message", fillcolor="#e0f4ff", color="#0369a1"];
+    lg_error  [label="Error screen", fillcolor="#fde2df", color="#a93226"];
+    lg_dec    [label="Check", shape=diamond, fillcolor="#fff6cc", color="#b7791f", style="filled"];
+    lg_screen -> lg_popup -> lg_error -> lg_dec [style=invis];
+  }
+
+  // ---------- Public ----------
+  subgraph cluster_public {
+    label="Public (no login)"; style="rounded"; color="#1f6e43"; fontsize=14;
+    landing   [label="S01-S04  Landing page\nSprout mascot · Try a question\nHow it works · Vision/Mission cards"];
+    register  [label="S05  Register\n(student or parent)"];
+    reg_ok    [label="Valid?", shape=diamond, fillcolor="#fff6cc", color="#b7791f", style="filled"];
+    e01       [label="E01  Empty fields\n\"Please enter your full name\"", fillcolor="#fde2df", color="#a93226"];
+    e02       [label="E02  Parent not found\n(student must link to a parent)", fillcolor="#fde2df", color="#a93226"];
+    e_more    [label="Username taken ·\npassword too short / too long", fillcolor="#fde2df", color="#a93226"];
+    reg_done  [label="S06  \"Account created!\"", fillcolor="#e0f4ff", color="#0369a1"];
+    login     [label="S07  Login"];
+    login_ok  [label="Correct?", shape=diamond, fillcolor="#fff6cc", color="#b7791f", style="filled"];
+    e03       [label="E03  Empty fields", fillcolor="#fde2df", color="#a93226"];
+    e04       [label="E04  \"Wrong username\nor password\"", fillcolor="#fde2df", color="#a93226"];
+    role      [label="Role?", shape=diamond, fillcolor="#fff6cc", color="#b7791f", style="filled"];
+  }
+
+  landing  -> register [label=" Register /\n Sign up to play more"];
+  landing  -> login    [label=" Log in"];
+  register -> reg_ok   [label=" Create account"];
+  reg_ok   -> e01      [label=" empty", color="#a93226", fontcolor="#a93226"];
+  reg_ok   -> e02      [label=" bad parent", color="#a93226", fontcolor="#a93226"];
+  reg_ok   -> e_more   [label=" other", color="#a93226", fontcolor="#a93226"];
+  e01 -> register [style=dashed, label=" fix"];
+  e02 -> register [style=dashed];
+  e_more -> register [style=dashed];
+  reg_ok   -> reg_done [label=" yes"];
+  reg_done -> login    [label=" after 1.5 s"];
+  login    -> login_ok [label=" Log in"];
+  login_ok -> e03      [label=" empty", color="#a93226", fontcolor="#a93226"];
+  login_ok -> e04      [label=" wrong", color="#a93226", fontcolor="#a93226"];
+  e03 -> login [style=dashed];
+  e04 -> login [style=dashed, label=" try again"];
+  login_ok -> role     [label=" yes"];
+
+  // ---------- Student ----------
+  subgraph cluster_student {
+    label="Student"; style="rounded"; color="#0369a1"; fontsize=14;
+    s_dash   [label="S08-S09  Student Dashboard\nstats · 🪙 coins · 🔥 streak · next steps\nsubjects · 🏅 badge shelf · coin history"];
+    lesson   [label="S10  Lesson\n+ Ask Sprout (AI tutor)"];
+    e05      [label="E05  AI tutor fallback\n\"Sprout can't answer right now\"", fillcolor="#fde2df", color="#a93226"];
+    quiz     [label="S11  Quiz\n(5 questions, Back / Next)"];
+    all_ans  [label="All\nanswered?", shape=diamond, fillcolor="#fff6cc", color="#b7791f", style="filled"];
+    e06      [label="E06  Finish button\ndisabled", fillcolor="#fde2df", color="#a93226"];
+    result   [label="S13  Result\nscore · ✅/❌ + explanations\n🧠 Smart feedback · +🪙 coins · 🔥 streak"];
+    badge_q  [label="New\nbadge?", shape=diamond, fillcolor="#fff6cc", color="#b7791f", style="filled"];
+    popup    [label="S12  \"New badge unlocked! 🏅\"", fillcolor="#e0f4ff", color="#0369a1"];
+    rewards  [label="S14  Rewards page\nparent's prizes · available coins"];
+    afford   [label="Enough\ncoins?", shape=diamond, fillcolor="#fff6cc", color="#b7791f", style="filled"];
+    e07      [label="Request disabled\n\"You need N more coins\"", fillcolor="#fde2df", color="#a93226"];
+    requested[label="S15  Request sent\n⏳ Waiting for parent", fillcolor="#e0f4ff", color="#0369a1"];
+  }
+
+  role    -> s_dash  [label=" student"];
+  s_dash  -> lesson  [label=" choose topic"];
+  lesson  -> e05     [label=" ask (AI unavailable)", style=dashed, color="#a93226", fontcolor="#a93226"];
+  lesson  -> quiz    [label=" Start the quiz"];
+  quiz    -> all_ans [label=" Finish"];
+  all_ans -> e06     [label=" no", color="#a93226", fontcolor="#a93226"];
+  e06     -> quiz    [style=dashed];
+  all_ans -> result  [label=" yes (coins +\n badges saved)"];
+  result  -> badge_q;
+  badge_q -> popup   [label=" yes"];
+  popup   -> result  [label=" Awesome! / Esc", style=dashed];
+  result  -> quiz    [label=" Try again", style=dashed];
+  result  -> s_dash  [label=" Back to subjects", style=dashed];
+  s_dash  -> rewards [label=" Spend my coins"];
+  rewards -> afford  [label=" Request"];
+  afford  -> e07     [label=" no", color="#a93226", fontcolor="#a93226"];
+  afford  -> requested [label=" yes"];
+
+  // ---------- Parent ----------
+  subgraph cluster_parent {
+    label="Parent"; style="rounded"; color="#c2410c"; fontsize=14;
+    p_dash   [label="S16  Parent Dashboard\nchild's progress · 🪙 balance · 🔥 streak\n🏅 badges · how to help at home"];
+    p_rew    [label="S17  Rewards section\nwaiting requests · add / remove rewards"];
+    approve  [label="Approve?", shape=diamond, fillcolor="#fff6cc", color="#b7791f", style="filled"];
+    approved [label="S18-S19  Approved ✅\ncoins deducted (−cost)"];
+    rejected [label="Rejected ❌\nno coins taken"];
+  }
+
+  role     -> p_dash   [label=" parent"];
+  p_dash   -> p_rew;
+  requested -> p_rew   [label=" appears for\n the parent", style=dotted, color="#c2410c", fontcolor="#c2410c"];
+  p_rew    -> approve;
+  approve  -> approved [label=" Approve"];
+  approve  -> rejected [label=" Reject"];
+  approved -> rewards  [label=" child sees ✅", style=dotted, color="#c2410c", fontcolor="#c2410c"];
+
+  // ---------- notes ----------
+  note [shape=note, fillcolor="#f6f7f6", color="#9aa9a0", style="filled",
+        label="Notes\n• Log out (any page) → Landing page\n• A logged-in user who opens \"/\" goes straight to their dashboard\n• Coins, badges and rewards are decided by the backend, never the browser"];
+}
