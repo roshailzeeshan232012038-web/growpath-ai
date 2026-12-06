@@ -63,12 +63,13 @@ def delete_demo_accounts(db) -> None:
     """Remove the two demo users and everything that belongs to them."""
     student = db.query(models.User).filter_by(username=STUDENT["username"]).first()
     if student:
+        # Delete child rows first: redemptions -> coin transactions -> answers -> attempts
+        db.query(models.Redemption).filter_by(student_id=student.id).delete()
+        db.query(models.CoinTransaction).filter_by(student_id=student.id).delete()
         attempt_ids = [a.id for a in db.query(models.QuizAttempt).filter_by(student_id=student.id)]
         if attempt_ids:
             db.query(models.AttemptAnswer).filter(models.AttemptAnswer.attempt_id.in_(attempt_ids)).delete()
         db.query(models.QuizAttempt).filter_by(student_id=student.id).delete()
-        db.query(models.Redemption).filter_by(student_id=student.id).delete()
-        db.query(models.CoinTransaction).filter_by(student_id=student.id).delete()
         db.query(models.StudentBadge).filter_by(student_id=student.id).delete()
         db.query(models.AIInteraction).filter_by(student_id=student.id).delete()
         db.delete(student)
